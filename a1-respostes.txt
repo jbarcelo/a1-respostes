@@ -1,2 +1,81 @@
 = A1 respostes =
 
+== Informació prèvia ==
+L'ordinador on es fa l'activitat té un kernel 7. Com que les instruccions diuen que Mongodb 8 és incompatible amb un kernel 7, s'ha optat per tenir mongodb en un docker. S'han copiat els datasets al contenidor i s'han carregat amb mongorestore.
+
+jbarcelo@jbarcelo-Inspiron-15-5510:~$ docker start mongodb
+mongodb
+jbarcelo@jbarcelo-Inspiron-15-5510:~$ docker exec -it mongodb bash
+mongodb@be4c9c13697b:/$ ls -al *jsonl
+-rw-rw-r-- 1 mongodb mongodb    1205 Oct 10 21:03 categories.jsonl
+-rw-rw-r-- 1 mongodb mongodb  389773 Oct 10 21:03 customers.jsonl
+-rw-rw-r-- 1 mongodb mongodb 6471484 Oct 10 21:03 orders.jsonl
+-rw-rw-r-- 1 mongodb mongodb  148930 Oct 10 21:03 products.jsonl
+-rw-rw-r-- 1 mongodb mongodb  501738 Oct 10 21:03 reviews.jsonl
+mongodb@be4c9c13697b:/$ mongosh
+Current Mongosh Log ID:	6b12d9fb6c6395a1238ce5af
+Connecting to:		mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.6.0
+Using MongoDB:		9.0.8
+Using Mongosh:		2.6.0
+
+
+= C =
+
+== C1 ==
+
+botiga> db.products.countDocuments(
+...     {$and: [
+...         {stock: {$gt: 0}},
+...         {price: {$gte: 80}},
+...         {price: {$lte:450}},
+...         {$or: [
+...             {tags: {$all: ["oficina", "regal"]}},
+...             {$and: [{'rating.avg:': {$gte:4.5}},
+...                 {'rating.count': {$gte:5}}]}
+... 
+...         ]}
+...     ]
+...     }
+... )
+5
+botiga> 
+
+L'enunciat diu que s'ha de mostrar la segona pàgina de 5 places. Si tan sols hi ha 5 productes, no hi haurà segona pàgina de 5 places. Es farà la segona pàgina de 3 places.
+
+botiga> db.products.find(
+...     {$and: [
+...         {stock: {$gt: 0}},
+...         {price: {$gte: 80}}, 
+...         {price: {$lte:450}}, 
+...         {$or: [
+...             {tags: {$all: ["oficina", "regal"]}},
+...             {$and: [{'rating.avg:': {$gte:4.5}},
+...                 {'rating.count': {$gte:5}}]}
+... 
+...         ]}
+...     ]
+...     },
+...     { sku: 1, name: 1, price: 1, stock: 1, tags:1 }
+... ).limit(3).skip(3).sort({ price: 1, _id: 1 })
+[
+  {
+    _id: 310,
+    sku: 'ALT-00310',
+    name: 'Altaveu Aurum T142',
+    price: Decimal128('233.00'),
+    stock: 133,
+    tags: [ 'bàsic', 'regal', 'oficina' ]
+  },
+  {
+    _id: 25,
+    sku: 'MON-00025',
+    name: 'Monitor Nordis X454',
+    price: Decimal128('436.90'),
+    stock: 389,
+    tags: [ 'regal', 'oficina' ]
+  }
+]
+botiga> 
+
+
+
