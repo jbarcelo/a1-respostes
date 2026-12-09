@@ -18,6 +18,28 @@ Connecting to:		mongodb://127.0.0.1:27017/?directConnection=true&serverSelection
 Using MongoDB:		9.0.8
 Using Mongosh:		2.6.0
 
+test> use botiga
+switched to db botiga
+botiga> show collections
+categories
+customers
+oders
+orders
+products
+reviews
+botiga> db.categories.countDocuments()
+16
+botiga> db.customers.countDocuments()
+20
+botiga> db.orders.countDocuments()
+10000
+botiga> db.products.countDocuments()
+400
+botiga> db.reviews.countDocuments()
+40
+botiga> 
+
+Nota: Els valors dels números de documents no coincideixen amb els de l'enunciat.
 
 = C =
 
@@ -42,6 +64,23 @@ botiga>
 
 L'enunciat diu que s'ha de mostrar la segona pàgina de 5 places. Si tan sols hi ha 5 productes, no hi haurà segona pàgina de 5 places. Es farà la segona pàgina de 3 places.
 
+db.products.find(
+    {$and: [
+        {stock: {$gt: 0}},
+        {price: {$gte: 80}}, 
+        {price: {$lte:450}}, 
+        {$or: [
+            {tags: {$all: ["oficina", "regal"]}},
+            {$and: [{'rating.avg:': {$gte:4.5}},
+                {'rating.count': {$gte:5}}]}
+
+        ]}
+    ]
+    },
+    { sku: 1, name: 1, price: 1, stock: 1, tags:1, rating:1 }
+).limit(3).skip(3).sort({ price: 1, _id: 1 })
+
+
 botiga> db.products.find(
 ...     {$and: [
 ...         {stock: {$gt: 0}},
@@ -55,7 +94,7 @@ botiga> db.products.find(
 ...         ]}
 ...     ]
 ...     },
-...     { sku: 1, name: 1, price: 1, stock: 1, tags:1 }
+...     { sku: 1, name: 1, price: 1, stock: 1, tags:1, rating:1 }
 ... ).limit(3).skip(3).sort({ price: 1, _id: 1 })
 [
   {
@@ -64,7 +103,8 @@ botiga> db.products.find(
     name: 'Altaveu Aurum T142',
     price: Decimal128('233.00'),
     stock: 133,
-    tags: [ 'bàsic', 'regal', 'oficina' ]
+    tags: [ 'bàsic', 'regal', 'oficina' ],
+    rating: { avg: 4.67, count: 3 }
   },
   {
     _id: 25,
@@ -72,10 +112,23 @@ botiga> db.products.find(
     name: 'Monitor Nordis X454',
     price: Decimal128('436.90'),
     stock: 389,
-    tags: [ 'regal', 'oficina' ]
+    tags: [ 'regal', 'oficina' ],
+    rating: { avg: 4.44, count: 9 }
   }
 ]
 botiga> 
+
+
+Justificació: L'última pàgina pot quedar incompleta. És necessari afegir un segon criteri d'ordenació de desempat per assegurar que la mateixa comanda tornarà sempre els mateixos resultats si els continguts no canvien.
+
+== C2 ==
+
+db.orders.find(
+  {
+    'shippingAddress.city': 'Inca',
+    status: {$in: ['shipped', 'delivered']}
+})
+
 
 
 
