@@ -123,12 +123,73 @@ Justificació: L'última pàgina pot quedar incompleta. És necessari afegir un 
 
 == C2 ==
 
-db.orders.find(
+Comanda que s'executarà:
+db.orders.countDocuments(
   {
-    'shippingAddress.city': 'Inca',
-    status: {$in: ['shipped', 'delivered']}
+    'shippingAddress.city':'Inca',
+    status: {$in: ['shipped', 'delivered']},
+    orderDate: { $gte: ISODate("2025-01-01"), $lt: ISODate("2025-07-01")},
+    items: { $elemMatch: { quantity: { $gte: 3 }, unitPrice: { $gt: Decimal128("500") }}}
 })
 
+botiga> db.orders.countDocuments(
+...   {
+...     'shippingAddress.city':'Inca',
+...     status: {$in: ['shipped', 'delivered']},
+...     orderDate: { $gte: ISODate("2025-01-01"), $lt: ISODate("2025-07-01")},
+...     items: { $elemMatch: { quantity: { $gte: 3 }, unitPrice: { $gt: Decimal128("500") }}}
+... })
+12
+botiga> 
 
+Comanda que s'executarà:
+db.orders.find(
+  {
+    'shippingAddress.city':'Inca',
+    status: {$in: ['shipped', 'delivered']},
+    orderDate: { $gte: ISODate("2025-01-01"), $lt: ISODate("2025-07-01")},
+    items: { $elemMatch: { quantity: { $gte: 3 }, unitPrice: { $gt: Decimal128("500") }}}
+},
+{orderDate: 1, status: 1, 'shippingAddress.city': 1}).limit(5).sort({ orderDate: -1, _id: 1 })
 
-
+botiga> db.orders.find(
+...   {
+...     'shippingAddress.city':'Inca',
+...     status: {$in: ['shipped', 'delivered']},
+...     orderDate: { $gte: ISODate("2025-01-01"), $lt: ISODate("2025-07-01")},
+...     items: { $elemMatch: { quantity: { $gte: 3 }, unitPrice: { $gt: Decimal128("500") }}}
+... },
+... {orderDate: 1, status: 1, 'shippingAddress.city': 1}).limit(5).sort({ orderDate: -1, _id: 1 })
+[
+  {
+    _id: 6194,
+    orderDate: ISODate('2025-06-16T12:53:37.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 5807,
+    orderDate: ISODate('2025-05-24T20:06:30.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 5786,
+    orderDate: ISODate('2025-05-23T19:39:28.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 5086,
+    orderDate: ISODate('2025-04-12T21:26:20.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 4774,
+    orderDate: ISODate('2025-03-24T08:59:11.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  }
+]
+botiga> 
