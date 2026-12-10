@@ -1,7 +1,9 @@
 = A1 respostes =
 
+Nom: Jaume Barceló Vicens
+
 == Informació prèvia ==
-L'ordinador on es fa l'activitat té un kernel 7. Com que les instruccions diuen que Mongodb 8 és incompatible amb un kernel 7, s'ha optat per tenir mongodb en un docker. S'han copiat els datasets al contenidor i s'han carregat amb mongorestore.
+L'ordinador on es fa l'activitat té un kernel 7. Com que les instruccions diuen que Mongodb 8 és incompatible amb un kernel 7, s'ha optat per tenir mongodb 9 en un docker. S'han copiat els datasets al contenidor i s'han carregat amb mongorestore.
 
 jbarcelo@jbarcelo-Inspiron-15-5510:~$ docker start mongodb
 mongodb
@@ -308,6 +310,8 @@ botiga> db.reviews.find({productId: 10, rating: {$lte:3}},{productId: 1, created
 ]
 botiga>
 
+= M =
+
 == M1 ==
 
 botiga> db.products.countDocuments({_id:900001})
@@ -505,5 +509,171 @@ botiga>
 
 Comanda que s'executarà:
 db.products.updateMany(
-  
+  {$or:[
+    {_id: 900001, sku: 'MON-90001'},
+    {_id: 900002, sku: 'MON-90002'}
+  ],
+  stock: {$lt: 10}},
+  { $inc: { stock: +6 },
+    $addToSet: { tags: 'reposicio-a1' }
+   }
 )
+
+botiga> db.products.updateMany(
+...   {$or:[
+...     {_id: 900001, sku: 'MON-90001'},
+...     {_id: 900002, sku: 'MON-90002'}
+...   ],
+...   stock: {$lt: 10}},
+...   { $inc: { stock: +6 },
+...     $addToSet: { tags: 'reposicio-a1' }
+...    }
+... )
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 1,
+  modifiedCount: 1,
+  upsertedCount: 0
+}
+botiga>
+
+Mostrar l'estoc i les etiquetes dels dos productes després del canvi. Comanda que s'executarà:
+db.products.find({_id: {$in: [900001, 900002]}},{sku: 1, stock: 1, tags: 1})
+
+botiga> db.products.find({_id: {$in: [900001, 900002]}},{sku: 1, stock: 1, tags: 1})
+[
+  { _id: 900001, sku: 'MON-90001', stock: 10, tags: [ 'reposicio-a1' ] },
+  {
+    _id: 900002,
+    sku: 'MON-90002',
+    stock: 18,
+    tags: [ 'oferta', 'gaming', 'nou' ]
+  }
+]
+botiga> 
+
+Repetir l'operació amb el mateix filtre.
+
+botiga> db.products.updateMany(
+...   {$or:[
+...     {_id: 900001, sku: 'MON-90001'},
+...     {_id: 900002, sku: 'MON-90002'}
+...   ],
+...   stock: {$lt: 10}},
+...   { $inc: { stock: +6 },
+...     $addToSet: { tags: 'reposicio-a1' }
+...    }
+... )
+{
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 0,
+  modifiedCount: 0,
+  upsertedCount: 0
+}
+botiga> 
+
+Aquesta vegada no s'ha modificat cap document.
+
+== M3 ==
+Mostrar els dos documents candidats a la supressió abans d'executar-la, amb el mateix filtre que es farà servir per esborrar. 
+
+db.products.find(
+  {$or:[
+    {_id: 900001, sku: 'MON-90001'},
+    {_id: 900002, sku: 'MON-90002'}
+  ]}
+)
+
+botiga> db.products.find(
+...   {$or:[
+...     {_id: 900001, sku: 'MON-90001'},
+...     {_id: 900002, sku: 'MON-90002'}
+...   ]}
+... )
+[
+  {
+    _id: 900001,
+    sku: 'MON-90001',
+    name: 'Monitor Tramuntana E86',
+    brand: 'Tramuntana',
+    category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+    price: Decimal128('286.00'),
+    stock: 10,
+    attributes: {
+      screen_in: 21.5,
+      resolution: '3840x2160',
+      panel: 'VA',
+      refresh_hz: 144
+    },
+    tags: [ 'reposicio-a1' ],
+    createdAt: ISODate('2022-07-27T14:31:11.000Z'),
+    rating: { avg: 5, count: 1 }
+  },
+  {
+    _id: 900002,
+    sku: 'MON-90002',
+    name: 'Monitor Tramuntana A545',
+    brand: 'Tramuntana',
+    category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+    price: Decimal128('623.99'),
+    stock: 18,
+    attributes: {
+      screen_in: 34,
+      resolution: '3840x2160',
+      panel: 'IPS',
+      refresh_hz: 75
+    },
+    tags: [ 'oferta', 'gaming', 'nou' ],
+    createdAt: ISODate('2023-04-15T18:55:24.000Z')
+  }
+]
+botiga> 
+
+Comanda que s'executarà per esborrar:
+db.products.deleteMany(
+  {$or:[
+    {_id: 900001, sku: 'MON-90001'},
+    {_id: 900002, sku: 'MON-90002'}
+  ]}
+)
+
+botiga> db.products.deleteMany(
+...   {$or:[
+...     {_id: 900001, sku: 'MON-90001'},
+...     {_id: 900002, sku: 'MON-90002'}
+...   ]}
+... )
+{ acknowledged: true, deletedCount: 2 }
+botiga> 
+
+S'han esborrat els dos documents.
+
+Verificar que caps dels identificadors o codis temporals continua present i que products torna al recompte de la càrrega inicial.
+
+Comanda que s'executarà:
+db.products.countDocuments(
+  {$or:[
+    {_id: 900001}, 
+    {sku: 'MON-90001'},
+    {_id: 900002}, 
+    {sku: 'MON-90002'}
+  ]}
+)
+
+botiga> db.products.countDocuments(
+...   {$or:[
+...     {_id: 900001}, 
+...     {sku: 'MON-90001'},
+...     {_id: 900002}, 
+...     {sku: 'MON-90002'}
+...   ]}
+... )
+0
+botiga> 
+
+botiga> db.products.countDocuments()
+400
+botiga>
+
