@@ -121,7 +121,7 @@ botiga> db.products.find(
 botiga> 
 
 
-Justificació: L'última pàgina pot quedar incompleta. És necessari afegir un segon criteri d'ordenació de desempat per assegurar que la mateixa comanda tornarà sempre els mateixos resultats si els continguts no canvien.
+Justificació. L'última pàgina pot quedar incompleta. És necessari afegir un segon criteri d'ordenació de desempat per assegurar que la mateixa comanda tornarà sempre els mateixos resultats si els continguts no canvien.
 
 == C2 ==
 
@@ -574,7 +574,7 @@ botiga> db.products.updateMany(
 }
 botiga> 
 
-Aquesta vegada no s'ha modificat cap document.
+Justificació. Aquesta vegada no s'ha modificat cap document. Els dos documents tenen prou estoc.
 
 == M3 ==
 Mostrar els dos documents candidats a la supressió abans d'executar-la, amb el mateix filtre que es farà servir per esborrar. 
@@ -648,7 +648,7 @@ botiga> db.products.deleteMany(
 { acknowledged: true, deletedCount: 2 }
 botiga> 
 
-S'han esborrat els dos documents.
+ S'han esborrat els dos documents.
 
 Verificar que caps dels identificadors o codis temporals continua present i que products torna al recompte de la càrrega inicial.
 
