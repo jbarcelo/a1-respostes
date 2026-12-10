@@ -193,3 +193,317 @@ botiga> db.orders.find(
   }
 ]
 botiga> 
+
+Comanda que s'executarà:
+db.orders.find(
+  {
+    'shippingAddress.city':'Inca',
+    status: {$in: ['shipped', 'delivered']},
+    orderDate: { $gte: ISODate("2025-01-01"), $lt: ISODate("2025-07-01")},
+    'items.quantity': { $gte: 3 },
+    'items.unitPrice': { $gt: Decimal128("500") }
+  },
+  {orderDate: 1, status: 1, 'shippingAddress.city': 1}).limit(5).sort({ orderDate: -1, _id: 1 })
+
+  botiga> db.orders.find(
+...   {
+...     'shippingAddress.city':'Inca',
+...     status: {$in: ['shipped', 'delivered']},
+...     orderDate: { $gte: ISODate("2025-01-01"), $lt: ISODate("2025-07-01")},
+...     'items.quantity': { $gte: 3 },
+...     'items.unitPrice': { $gt: Decimal128("500") }
+...   },
+...   {orderDate: 1, status: 1, 'shippingAddress.city': 1}).limit(5).sort({ orderDate: -1, _id: 1 })
+[
+  {
+    _id: 6194,
+    orderDate: ISODate('2025-06-16T12:53:37.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 6119,
+    orderDate: ISODate('2025-06-12T21:55:34.000Z'),
+    status: 'shipped',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 6069,
+    orderDate: ISODate('2025-06-09T21:06:14.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 5925,
+    orderDate: ISODate('2025-06-02T08:54:34.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  },
+  {
+    _id: 5807,
+    orderDate: ISODate('2025-05-24T20:06:30.000Z'),
+    status: 'delivered',
+    shippingAddress: { city: 'Inca' }
+  }
+]
+botiga> 
+
+Justificació.
+Un exemple de comanda que surt a la segona cerca i no a la primera és la _id: 6119
+sku: 'AUR-00170'
+quantitat: 3
+preu unitari: 181.99
+sku: 'CAM-00058'
+quantitat: 1
+preu unitari: 1810.95
+
+== C3 ==
+
+Comanda a executar: 
+db.products.findOne({sku: 'MON-00025'}, {'rating.count':1})
+
+botiga> db.products.findOne({sku: 'MON-00025'}, {'rating.count':1})
+{ _id: 25, rating: { count: 9 } }
+botiga> 
+
+Comanda a executar:
+
+botiga> db.products.findOne({sku: 'POR-00022'}, {'rating.count':1})
+{ _id: 22, rating: { count: 10 } }
+botiga> 
+
+botiga> db.reviews.countDocuments({productId: 25})
+0
+botiga> db.reviews.countDocuments({productId: 22})
+0
+
+Justificació. El número de ressenyes no coincideix. Possiblement el dataset no és correcte.
+
+L'apartat 3 diu: "Comptar les ressenyes de tres estrelles o menys del mateix producte". El mateix producte? Com que no està clar quin és el el "mateix" producte, ho farem amb un producte que tengui ressenyes. Per exemple, el 10.
+
+db.reviews.countDocuments({productId: 10, rating: {$lte:3}})
+
+botiga> db.reviews.countDocuments({productId: 10, rating: {$lte:3}})
+2
+
+Mostrar-ne fins a 3:
+db.reviews.find({productId: 10, rating: {$lte:3}},{productId: 1, createdAt: 1, rating: 1, title: 1}).limit(3).sort({ orderDate: -1, _id: 1 })
+
+botiga> db.reviews.find({productId: 10, rating: {$lte:3}},{productId: 1, createdAt: 1, rating: 1, title: 1}).limit(3).sort({ orderDate: -1, _id: 1 })
+[
+  {
+    _id: 8,
+    productId: 10,
+    rating: 3,
+    title: 'Correcte',
+    createdAt: ISODate('2024-07-08T10:17:34.000Z')
+  },
+  {
+    _id: 30,
+    productId: 10,
+    rating: 3,
+    title: 'Podria millorar',
+    createdAt: ISODate('2025-09-29T18:20:31.000Z')
+  }
+]
+botiga>
+
+== M1 ==
+
+botiga> db.products.countDocuments({_id:900001})
+0
+botiga> db.products.countDocuments({_id:900002})
+0
+botiga> db.products.countDocuments({sku:'MON-90001'})
+0
+botiga> db.products.countDocuments({sku:'MON-90002'})
+0
+botiga>
+
+botiga> db.products.findOne({sku:'MON-00017'})
+{
+  _id: 17,
+  sku: 'MON-00017',
+  name: 'Monitor Tramuntana E86',
+  brand: 'Tramuntana',
+  category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+  price: Decimal128('286.00'),
+  stock: 337,
+  attributes: {
+    screen_in: 21.5,
+    resolution: '3840x2160',
+    panel: 'VA',
+    refresh_hz: 144
+  },
+  tags: [],
+  createdAt: ISODate('2022-07-27T14:31:11.000Z'),
+  rating: { avg: 5, count: 1 }
+}
+botiga> db.products.findOne({sku:'MON-00019'})
+{
+  _id: 19,
+  sku: 'MON-00019',
+  name: 'Monitor Tramuntana A545',
+  brand: 'Tramuntana',
+  category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+  price: Decimal128('623.99'),
+  stock: 327,
+  attributes: {
+    screen_in: 34,
+    resolution: '3840x2160',
+    panel: 'IPS',
+    refresh_hz: 75
+  },
+  tags: [ 'oferta', 'gaming', 'nou' ],
+  createdAt: ISODate('2023-04-15T18:55:24.000Z'),
+  rating: { avg: 4.33, count: 3 }
+}
+botiga> 
+
+Comanda que s'executarà:
+db.products.insertOne(
+{
+  _id: 900001,
+  sku: 'MON-90001',
+  name: 'Monitor Tramuntana E86',
+  brand: 'Tramuntana',
+  category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+  price: Decimal128('286.00'),
+  stock: 4,
+  attributes: {
+    screen_in: 21.5,
+    resolution: '3840x2160',
+    panel: 'VA',
+    refresh_hz: 144
+  },
+  tags: [],
+  createdAt: ISODate('2022-07-27T14:31:11.000Z'),
+  rating: { avg: 5, count: 1 }
+}
+)
+
+botiga> db.products.insertOne(
+... {
+...   _id: 900001,
+...   sku: 'MON-90001',
+...   name: 'Monitor Tramuntana E86',
+...   brand: 'Tramuntana',
+...   category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+...   price: Decimal128('286.00'),
+...   stock: 4,
+...   attributes: {
+...     screen_in: 21.5,
+...     resolution: '3840x2160',
+...     panel: 'VA',
+...     refresh_hz: 144
+...   },
+...   tags: [],
+...   createdAt: ISODate('2022-07-27T14:31:11.000Z'),
+...   rating: { avg: 5, count: 1 }
+... }
+... )
+{ acknowledged: true, insertedId: 900001 }
+botiga>
+
+Comanda que s'executarà:
+db.products.insertOne(
+{
+  _id: 900002,
+  sku: 'MON-90002',
+  name: 'Monitor Tramuntana A545',
+  brand: 'Tramuntana',
+  category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+  price: Decimal128('623.99'),
+  stock: 18,
+  attributes: {
+    screen_in: 34,
+    resolution: '3840x2160',
+    panel: 'IPS',
+    refresh_hz: 75
+  },
+  tags: [ 'oferta', 'gaming', 'nou' ],
+  createdAt: ISODate('2023-04-15T18:55:24.000Z'),
+}
+)
+
+botiga> db.products.insertOne(
+... {
+...   _id: 900002,
+...   sku: 'MON-90002',
+...   name: 'Monitor Tramuntana A545',
+...   brand: 'Tramuntana',
+...   category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+...   price: Decimal128('623.99'),
+...   stock: 18,
+...   attributes: {
+...     screen_in: 34,
+...     resolution: '3840x2160',
+...     panel: 'IPS',
+...     refresh_hz: 75
+...   },
+...   tags: [ 'oferta', 'gaming', 'nou' ],
+...   createdAt: ISODate('2023-04-15T18:55:24.000Z'),
+... }
+... )
+{ acknowledged: true, insertedId: 900002 }
+botiga> 
+
+botiga> db.products.find({_id: 900001},{sku: 1, stock: 1, tags: 1})
+[ { _id: 900001, sku: 'MON-90001', stock: 4, tags: [] } ]
+botiga> db.products.find({_id: 900002},{sku: 1, stock: 1, tags: 1})
+[
+  {
+    _id: 900002,
+    sku: 'MON-90002',
+    stock: 18,
+    tags: [ 'oferta', 'gaming', 'nou' ]
+  }
+]
+botiga> 
+
+
+== M2 ==
+
+Comprovar amb find quins documents coincideixen.
+Comanda que s'executarà:
+db.products.find(
+  {$or:[
+    {_id: 900001, sku: 'MON-90001'},
+    {_id: 900002, sku: 'MON-90002'}
+  ],
+  stock: {$lt: 10}}
+)
+
+botiga> db.products.find(
+...   {$or:[
+...     {_id: 900001, sku: 'MON-90001'},
+...     {_id: 900002, sku: 'MON-90002'}
+...   ],
+...   stock: {$lt: 10}}
+... )
+[
+  {
+    _id: 900001,
+    sku: 'MON-90001',
+    name: 'Monitor Tramuntana E86',
+    brand: 'Tramuntana',
+    category: { _id: 7, name: 'Monitors', path: [ 'Informàtica', 'Monitors' ] },
+    price: Decimal128('286.00'),
+    stock: 4,
+    attributes: {
+      screen_in: 21.5,
+      resolution: '3840x2160',
+      panel: 'VA',
+      refresh_hz: 144
+    },
+    tags: [],
+    createdAt: ISODate('2022-07-27T14:31:11.000Z'),
+    rating: { avg: 5, count: 1 }
+  }
+]
+botiga> 
+
+Comanda que s'executarà:
+db.products.updateMany(
+  
+)
