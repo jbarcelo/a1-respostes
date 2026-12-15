@@ -8,44 +8,75 @@ L'ordinador on es fa l'activitat té un kernel 7. Com que les instruccions diuen
 jbarcelo@jbarcelo-Inspiron-15-5510:~$ docker start mongodb
 mongodb
 jbarcelo@jbarcelo-Inspiron-15-5510:~$ docker exec -it mongodb bash
-mongodb@be4c9c13697b:/$ ls -al *jsonl
--rw-rw-r-- 1 mongodb mongodb    1205 Oct 10 21:03 categories.jsonl
--rw-rw-r-- 1 mongodb mongodb  389773 Oct 10 21:03 customers.jsonl
--rw-rw-r-- 1 mongodb mongodb 6471484 Oct 10 21:03 orders.jsonl
--rw-rw-r-- 1 mongodb mongodb  148930 Oct 10 21:03 products.jsonl
--rw-rw-r-- 1 mongodb mongodb  501738 Oct 10 21:03 reviews.jsonl
+mongodb@be4c9c13697b:/$ ls *jsonl
+categories.jsonl  customers.jsonl  orders.jsonl  products.jsonl  reviews.jsonl
+mongodb@be4c9c13697b:/$ mongoimport --db botiga --collection categories --file categories.jsonl 
+2026-12-15T14:12:44.282+0000	connected to: mongodb://localhost/
+2026-12-15T14:12:44.298+0000	16 document(s) imported successfully. 0 document(s) failed to import.
+mongodb@be4c9c13697b:/$ mongoimport --db botiga --collection customers --file customers.jsonl 
+2026-12-15T14:13:02.938+0000	connected to: mongodb://localhost/
+2026-12-15T14:13:03.009+0000	1000 document(s) imported successfully. 0 document(s) failed to import.
+mongodb@be4c9c13697b:/$ mongoimport --db botiga --collection orders --file orders.jsonl 
+2026-12-15T14:13:21.127+0000	connected to: mongodb://localhost/
+2026-12-15T14:13:21.397+0000	10000 document(s) imported successfully. 0 document(s) failed to import.
+mongodb@be4c9c13697b:/$ mongoimport --db botiga --collection products --file products.jsonl 
+2026-12-15T14:13:39.047+0000	connected to: mongodb://localhost/
+2026-12-15T14:13:39.103+0000	400 document(s) imported successfully. 0 document(s) failed to import.
+mongodb@be4c9c13697b:/$ mongoimport --db botiga --collection reviews --file reviews.jsonl 
+2026-12-15T14:14:03.093+0000	connected to: mongodb://localhost/
+2026-12-15T14:14:03.158+0000	3000 document(s) imported successfully. 0 document(s) failed to import.
 mongodb@be4c9c13697b:/$ mongosh
-Current Mongosh Log ID:	6b12d9fb6c6395a1238ce5af
+Current Mongosh Log ID:	6b214b345c3d3ea4ef8ce5af
 Connecting to:		mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000&appName=mongosh+2.6.0
 Using MongoDB:		9.0.8
 Using Mongosh:		2.6.0
 
+For mongosh info see: https://www.mongodb.com/docs/mongodb-shell/
+
+------
+   The server generated these startup warnings when booting
+   2026-12-15T14:08:34.925+00:00: Using the XFS filesystem is strongly recommended with the WiredTiger storage engine. See http://dochub.mongodb.org/core/prodnotes-filesystem
+   2026-12-15T14:08:35.113+00:00: Access control is not enabled for the database. Read and write access to data and configuration is unrestricted
+   2026-12-15T14:08:35.113+00:00: Soft rlimits for open file descriptors too low
+   2026-12-15T14:08:35.113+00:00: For customers running the current memory allocator, we suggest changing the contents of the following sysfsFile
+   2026-12-15T14:08:35.113+00:00: For customers running the current memory allocator, we suggest changing the contents of the following sysfsFile
+   2026-12-15T14:08:35.113+00:00: We suggest setting the contents of sysfsFile to 0.
+   2026-12-15T14:08:35.113+00:00: We suggest setting swappiness to 0 or 1, as swapping can cause performance problems.
+------
+
 test> use botiga
 switched to db botiga
-botiga> show collections
-categories
-customers
-oders
-orders
-products
-reviews
 botiga> db.categories.countDocuments()
 16
 botiga> db.customers.countDocuments()
-20
+1000
 botiga> db.orders.countDocuments()
 10000
 botiga> db.products.countDocuments()
 400
 botiga> db.reviews.countDocuments()
-40
+3000
 botiga> 
 
-Nota: Els valors dels números de documents no coincideixen amb els de l'enunciat.
 
 = C =
 
 == C1 ==
+
+db.products.countDocuments(
+   {$and: [
+         {stock: {$gt: 0}},
+         {price: {$gte: 80}},
+         {price: {$lte:450}},
+         {$or: [
+             {tags: {$all: ["oficina", "regal"]}},
+             {$and: [{'rating.avg:': {$gte:4.5}},
+                 {'rating.count': {$gte:5}}]}
+ 
+         ]}
+     ]
+    }
+ )
 
 botiga> db.products.countDocuments(
 ...     {$and: [
@@ -275,40 +306,47 @@ botiga> db.products.findOne({sku: 'POR-00022'}, {'rating.count':1})
 botiga> 
 
 botiga> db.reviews.countDocuments({productId: 25})
-0
+9
 botiga> db.reviews.countDocuments({productId: 22})
-0
+10
 
-Justificació. El número de ressenyes no coincideix. Possiblement el dataset no és correcte.
+El número de ressenyes coincideix.
 
-L'apartat 3 diu: "Comptar les ressenyes de tres estrelles o menys del mateix producte". El mateix producte? Com que no està clar quin és el el "mateix" producte, ho farem amb un producte que tengui ressenyes. Per exemple, el 10.
+L'apartat 3 diu: "Comptar les ressenyes de tres estrelles o menys del mateix producte". El mateix producte? Com que no està clar quin és el el "mateix" producte, ho farem amb el 22.
 
-db.reviews.countDocuments({productId: 10, rating: {$lte:3}})
+db.reviews.countDocuments({productId: 22, rating: {$lte:3}})
 
-botiga> db.reviews.countDocuments({productId: 10, rating: {$lte:3}})
-2
+botiga> db.reviews.countDocuments({productId: 22, rating: {$lte:3}})
+4
 
 Mostrar-ne fins a 3:
-db.reviews.find({productId: 10, rating: {$lte:3}},{productId: 1, createdAt: 1, rating: 1, title: 1}).limit(3).sort({ orderDate: -1, _id: 1 })
+db.reviews.find({productId: 22, rating: {$lte:3}},{productId: 1, createdAt: 1, rating: 1, title: 1}).limit(3).sort({ orderDate: -1, _id: 1 })
 
-botiga> db.reviews.find({productId: 10, rating: {$lte:3}},{productId: 1, createdAt: 1, rating: 1, title: 1}).limit(3).sort({ orderDate: -1, _id: 1 })
+botiga> db.reviews.find({productId: 22, rating: {$lte:3}},{productId: 1, createdAt: 1, rating: 1, title: 1}).limit(3).sort({ orderDate: -1, _id: 1 })
 [
   {
-    _id: 8,
-    productId: 10,
-    rating: 3,
-    title: 'Correcte',
-    createdAt: ISODate('2024-07-08T10:17:34.000Z')
+    _id: 30,
+    productId: 22,
+    rating: 2,
+    title: 'Decebedor',
+    createdAt: ISODate('2024-03-08T12:55:49.000Z')
   },
   {
-    _id: 30,
-    productId: 10,
+    _id: 206,
+    productId: 22,
+    rating: 2,
+    title: 'Esperava més',
+    createdAt: ISODate('2024-04-01T16:01:52.000Z')
+  },
+  {
+    _id: 626,
+    productId: 22,
     rating: 3,
-    title: 'Podria millorar',
-    createdAt: ISODate('2025-09-29T18:20:31.000Z')
+    title: 'Correcte',
+    createdAt: ISODate('2024-08-07T19:55:31.000Z')
   }
 ]
-botiga>
+botiga> 
 
 = M =
 
