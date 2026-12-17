@@ -1,0 +1,47 @@
+== 2 ==
+
+db.orders.aggregate([
+  { $match: {
+      status: "delivered",
+      orderDate: { $gte: ISODate("2024-07-01"), $lt: ISODate("2024-10-01") }
+  } },
+{ $count: "totalComandes" }
+])
+
+db.orders.aggregate([
+  { $match: {
+      status: "delivered",
+      orderDate: { $gte: ISODate("2024-07-01"), $lt: ISODate("2024-10-01") }
+  } },
+  { $group: {
+      _id: "$shippingAddress.city",
+      comandes: { $sum: 1 },
+      importTotal: { $sum: "$total" }
+  } },
+  { $sort: { comandes: -1, _id: 1 } }
+])
+
+db.orders.aggregate([
+  { $match: {
+      status: "delivered",
+      orderDate: { $gte: ISODate("2024-07-01"), $lt: ISODate("2024-10-01") }
+  } },
+  { $group: {
+      _id: "$shippingAddress.city",
+      comandes: { $sum: 1 },
+      importTotal: { $sum: "$total" }
+  } },
+  { $match: { comandes: { $gte: 45 } } },
+  { $sort: { comandes: -1, _id: 1 } },
+  { $limit: 5 }
+])
+
+Justificació. Es comprova que la suma de totes les ciutats és igual al total. 302+74+61+52+51+48+42+34+34+13+12=723
+
+== 3 ==
+
+db.orders.aggregate([
+  { $match: { _id: 3 } },
+  { $unwind: "$items" },
+  { $project: { _id: 1, "items.productId": 1, "items.quantity": 1, "items.unitPrice": 1 } }
+])
