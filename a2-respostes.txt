@@ -1,4 +1,4 @@
-== 2 ==
+== 2 Bloc 1 ==
 
 db.orders.aggregate([
   { $match: {
@@ -38,10 +38,29 @@ db.orders.aggregate([
 
 Justificació. Es comprova que la suma de totes les ciutats és igual al total. 302+74+61+52+51+48+42+34+34+13+12=723
 
-== 3 ==
+== 3 Bloc 2 ==
+
+db.orders.findOne({_id: 3}, {_id:1, total: 1, items:1})
 
 db.orders.aggregate([
   { $match: { _id: 3 } },
   { $unwind: "$items" },
   { $project: { _id: 1, "items.productId": 1, "items.quantity": 1, "items.unitPrice": 1 } }
 ])
+
+db.orders.aggregate([
+  { $match: { _id: 3 } },
+  { $unwind: "$items" },
+  { $group: {_id:"$_id$", linies: {$sum: 1}, unitats:{$sum: "$items.quantity"}}}
+])
+
+Justificació. Les comandes estan identificades per un _id únic. Si contam comandes després de fer un $match: { _id: 3 } , tan sols en sortirà una. Després de fer $unwind, tendrem tants documents com linies de comanda. En aquests cas es tracta dels productes diferents de la comanda. Com que de cada tipus de producte hi pot haver més d'una unitat, si sumam items.quantity ens sortirà el número total de productes.
+
+db.orders.aggregate([
+  { $match: { _id: 3 } },
+  { $unwind: "$items" },
+  { $lookup: { from: "products", localField: "items.productId", foreignField: "_id", as: "producte" } },
+  { $project: { _id: 0, "items.productId": 1, "items.quantity": 1, "items.unitPrice": 1, "producte.name": 1, "producte.price": 1 } }
+])
+
+Justificació. El produte surt dins un array perquè els resultats de lookup sempre es tornen en un array. Cuan el preu de venda real difereix del preu de catàleg actual, items.unitPrice i producte.price també són diferents.
